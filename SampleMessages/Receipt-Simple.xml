@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<soap:Envelope xmlns:soap="http://www.w3.org/2003/05/soap-envelope" 
+               xmlns:eb="http://docs.oasis-open.org/ebxml-messaging/ebms/v3.0/ns/core/200704/">
+    <soap:Header>
+        <eb:Messaging soap:mustUnderstand="true">
+            <eb:SignalMessage>
+                <eb:MessageInfo>
+                    <eb:Timestamp>2025-11-13T10:01:00Z</eb:Timestamp>
+                    <eb:MessageId>receipt-msg-001@example.com</eb:MessageId>
+                    <eb:RefToMessageId>msg-edelivery-001@example.com</eb:RefToMessageId>
+                </eb:MessageInfo>
+                <eb:Receipt>
+                    <eb:UserMessage>
+                        <eb:MessageInfo>
+                            <eb:MessageId>msg-edelivery-001@example.com</eb:MessageId>
+                            <eb:Timestamp>2025-11-13T10:00:00Z</eb:Timestamp>
+                        </eb:MessageInfo>
+                    </eb:UserMessage>
+                </eb:Receipt>
+            </eb:SignalMessage>
+        </eb:Messaging>
+    </soap:Header>
+    <soap:Body/>
+</soap:Envelope>

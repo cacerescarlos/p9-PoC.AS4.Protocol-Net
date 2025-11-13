@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<soap:Envelope xmlns:soap="http://www.w3.org/2003/05/soap-envelope" 
+               xmlns:eb="http://docs.oasis-open.org/ebxml-messaging/ebms/v3.0/ns/core/200704/">
+    <soap:Header>
+        <eb:Messaging soap:mustUnderstand="true">
+            <eb:SignalMessage>
+                <eb:MessageInfo>
+                    <eb:Timestamp>2025-11-13T10:01:00Z</eb:Timestamp>
+                    <eb:MessageId>error-msg-001@example.com</eb:MessageId>
+                    <eb:RefToMessageId>generic-msg-001@example.com</eb:RefToMessageId>
+                </eb:MessageInfo>
+                <eb:Error errorCode="EBMS:0004" severity="failure" shortDescription="Other">
+                    <eb:Description xml:lang="en">Unable to process message: Invalid payload format</eb:Description>
+                    <eb:ErrorDetail>Expected XML document but received plain text</eb:ErrorDetail>
+                </eb:Error>
+            </eb:SignalMessage>
+        </eb:Messaging>
+    </soap:Header>
+    <soap:Body/>
+</soap:Envelope>

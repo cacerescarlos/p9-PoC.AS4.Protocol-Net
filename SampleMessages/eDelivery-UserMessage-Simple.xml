@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<soap:Envelope xmlns:soap="http://www.w3.org/2003/05/soap-envelope" 
+               xmlns:eb="http://docs.oasis-open.org/ebxml-messaging/ebms/v3.0/ns/core/200704/">
+    <soap:Header>
+        <eb:Messaging soap:mustUnderstand="true">
+            <eb:UserMessage>
+                <eb:MessageInfo>
+                    <eb:Timestamp>2025-11-13T10:00:00Z</eb:Timestamp>
+                    <eb:MessageId>msg-edelivery-001@example.com</eb:MessageId>
+                </eb:MessageInfo>
+                <eb:PartyInfo>
+                    <eb:From>
+                        <eb:PartyId type="urn:oasis:names:tc:ebcore:partyid-type:unregistered">urn:edelivery:sender:ES12345</eb:PartyId>
+                        <eb:Role>http://docs.oasis-open.org/ebxml-msg/ebms/v3.0/ns/core/200704/initiator</eb:Role>
+                    </eb:From>
+                    <eb:To>
+                        <eb:PartyId type="urn:oasis:names:tc:ebcore:partyid-type:unregistered">urn:edelivery:receiver:ES67890</eb:PartyId>
+                        <eb:Role>http://docs.oasis-open.org/ebxml-msg/ebms/v3.0/ns/core/200704/responder</eb:Role>
+                    </eb:To>
+                </eb:PartyInfo>
+                <eb:CollaborationInfo>
+                    <eb:Service type="tc1">urn:edelivery:services:invoice</eb:Service>
+                    <eb:Action>SubmitInvoice</eb:Action>
+                    <eb:ConversationId>conv-edelivery-001</eb:ConversationId>
+                </eb:CollaborationInfo>
+                <eb:MessageProperties>
+                    <eb:Property name="originalSender">company-a@example.com</eb:Property>
+                    <eb:Property name="finalRecipient">company-b@example.com</eb:Property>
+                </eb:MessageProperties>
+                <eb:PayloadInfo>
+                    <eb:PartInfo href="cid:payload-invoice-001">
+                        <eb:PartProperties>
+                            <eb:Property name="MimeType">application/xml</eb:Property>
+                            <eb:Property name="CharacterSet">UTF-8</eb:Property>
+                        </eb:PartProperties>
+                    </eb:PartInfo>
+                </eb:PayloadInfo>
+            </eb:UserMessage>
+        </eb:Messaging>
+    </soap:Header>
+    <soap:Body>
+        <Invoice xmlns="urn:example:invoice">
+            <InvoiceNumber>INV-2025-001</InvoiceNumber>
+            <Date>2025-11-13</Date>
+            <Amount currency="EUR">1000.00</Amount>
+            <Description>Sample eDelivery Invoice</Description>
+        </Invoice>
+    </soap:Body>
+</soap:Envelope>

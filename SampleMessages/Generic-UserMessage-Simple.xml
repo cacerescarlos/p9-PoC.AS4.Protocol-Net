@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<soap:Envelope xmlns:soap="http://www.w3.org/2003/05/soap-envelope" 
+               xmlns:eb="http://docs.oasis-open.org/ebxml-messaging/ebms/v3.0/ns/core/200704/">
+    <soap:Header>
+        <eb:Messaging soap:mustUnderstand="true">
+            <eb:UserMessage>
+                <eb:MessageInfo>
+                    <eb:Timestamp>2025-11-13T10:00:00Z</eb:Timestamp>
+                    <eb:MessageId>generic-msg-001@example.com</eb:MessageId>
+                </eb:MessageInfo>
+                <eb:PartyInfo>
+                    <eb:From>
+                        <eb:PartyId>sender-party-001</eb:PartyId>
+                        <eb:Role>Sender</eb:Role>
+                    </eb:From>
+                    <eb:To>
+                        <eb:PartyId>receiver-party-001</eb:PartyId>
+                        <eb:Role>Receiver</eb:Role>
+                    </eb:To>
+                </eb:PartyInfo>
+                <eb:CollaborationInfo>
+                    <eb:Service>GenericBusinessService</eb:Service>
+                    <eb:Action>ProcessDocument</eb:Action>
+                    <eb:ConversationId>generic-conv-001</eb:ConversationId>
+                </eb:CollaborationInfo>
+                <eb:MessageProperties>
+                    <eb:Property name="documentType">BusinessDocument</eb:Property>
+                    <eb:Property name="priority">normal</eb:Property>
+                </eb:MessageProperties>
+                <eb:PayloadInfo>
+                    <eb:PartInfo href="cid:payload-001">
+                        <eb:PartProperties>
+                            <eb:Property name="MimeType">application/xml</eb:Property>
+                        </eb:PartProperties>
+                    </eb:PartInfo>
+                </eb:PayloadInfo>
+            </eb:UserMessage>
+        </eb:Messaging>
+    </soap:Header>
+    <soap:Body>
+        <BusinessDocument xmlns="urn:example:business">
+            <DocumentID>DOC-2025-001</DocumentID>
+            <CreatedDate>2025-11-13</CreatedDate>
+            <Content>Sample generic business document content</Content>
+        </BusinessDocument>
+    </soap:Body>
+</soap:Envelope>
