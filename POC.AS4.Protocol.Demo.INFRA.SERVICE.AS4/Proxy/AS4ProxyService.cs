@@ -66,9 +66,11 @@ namespace POC.AS4.Protocol.Demo.INFRA.SERVICE.AS4.Proxy
             {
                 var client = _httpClientFactory.CreateClient("AS4Client");
 
+                var cleanedContent = request.MessageContent;
+
                 using var forward = new HttpRequestMessage(HttpMethod.Post, _settings.Proxy.ReceiveUrl + "/as4")
                 {
-                    Content = new ByteArrayContent(request.MessageContent)
+                    Content = new ByteArrayContent(cleanedContent)
                 };
 
                 ConfigureContentHeaders(forward.Content, request.ContentType);

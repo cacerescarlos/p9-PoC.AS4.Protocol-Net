@@ -49,9 +49,11 @@ namespace POC.AS4.Protocol.API.Controllers
                 {
                     Response.Headers.TryAdd(header.Key, header.Value);
                 }
+
+                return new FileContentResult(result.ResponseContent, "application/xml");
             }
 
-            return StatusCode(result.StatusCode, result.ResponseContent);
+            return StatusCode(result.StatusCode, result.ErrorMessage);
         }
 
         [HttpPost("extract")]
