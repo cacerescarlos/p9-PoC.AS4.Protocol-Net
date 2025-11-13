@@ -1,0 +1,6 @@
+@POC.AS4.Protocol.API_HostAddress = http://localhost:5171
+
+GET {{POC.AS4.Protocol.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

@@ -1,0 +1,28 @@
+classDiagram
+  class IAS4MessageParser {
+    <<interface>>
+    +Parse(byte[] request)
+  }
+  class IAS4MessageProcessor {
+    <<interface>>
+    +Process(AS4Message message)
+  }
+  class IAS4MessageRepository {
+    <<interface>>
+    +Save(AS4Message)
+    +Get(id)
+  }
+  class IAS4SecurityHandler {
+    <<interface>>
+    +VerifySignature(...)
+    +Decrypt(...)
+  }
+  class IAS4ProfileHandlerFactory {
+    <<interface>>
+    +GetHandler(string profileId)
+  }
+
+  IAS4MessageParser <|.. IAS4MessageProcessor
+  IAS4MessageProcessor --> IAS4MessageRepository
+  IAS4MessageProcessor --> IAS4SecurityHandler
+  IAS4MessageProcessor --> IAS4ProfileHandlerFactory

@@ -1,0 +1,12 @@
+sequenceDiagram
+  participant Client as Cliente local
+  participant Proxy as AS4ProxyService
+  participant HttpClient as IAS4HttpClient
+  participant Remote as Partner Remote HTTP
+
+  Client->>Proxy: AS4ProxyRequest
+  Proxy->>HttpClient: Construir petición, aplicar headers, retries
+  HttpClient->>Remote: POST to remote endpoint
+  Remote-->>HttpClient: 200 / error
+  HttpClient-->>Proxy: Response (mapea a AS4ProxyResponse)
+  Proxy-->>Client: Reply (AS4ProxyResponse)

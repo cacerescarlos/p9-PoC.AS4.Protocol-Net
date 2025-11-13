@@ -1,0 +1,39 @@
+flowchart LR
+  subgraph Configuration
+    CFG[AS4ServiceCollectionExtensions AS4Settings]
+  end
+
+  subgraph Core
+    CoreModels[Core.Models: DTOs & Enums]
+    CoreContracts[Core.Contracts: Interfaces]
+  end
+
+  subgraph Features
+    subgraph NativeProcessing
+      Parser[AS4MessageParser]
+      Processor[AS4MessageProcessor]
+      ProfileHandlers[Profile Handlers Peppol, eDelivery, Generic]
+      SecurityImpl[Security Handlers Sign/Encrypt/CertMgr]
+      StorageInMem[InMemory Repository POC]
+    end
+
+    subgraph ProxyMode
+      ProxyService[AS4ProxyService]
+      HttpClientSvc[AS4HttpClientService]
+    end
+
+    subgraph Shared
+      Utilities[Utilities: XmlHelpers, CryptoHelpers]
+      Exceptions[Exceptions]
+    end
+  end
+
+  CFG -->|registra| CoreContracts
+  CoreContracts -->|implementado por| Parser & Processor & ProxyService & HttpClientSvc & SecurityImpl & StorageInMem & ProfileHandlers
+  Parser --> CoreModels
+  Processor --> StorageInMem
+  Processor --> ProfileHandlers
+  Processor --> SecurityImpl
+  ProxyService --> HttpClientSvc
+  CoreModels --> Utilities
+  SecurityImpl --> Utilities

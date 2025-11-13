@@ -1,0 +1,22 @@
+sequenceDiagram
+  participant Client as Cliente (Partner)
+  participant HTTP as HTTP Endpoint
+  participant Parser as IAS4MessageParser
+  participant ProfileFactory as IAS4ProfileHandlerFactory
+  participant Security as IAS4SecurityHandler
+  participant Repo as IAS4MessageRepository
+  participant Processor as IAS4MessageProcessor
+  participant Response as AS4Receipt/HTTP Response
+
+  Client->>HTTP: POST AS4 Message
+  HTTP->>Parser: raw bytes -> Parse()
+  Parser-->>ProfileFactory: perfilId
+  ProfileFactory-->>Parser: ProfileHandler
+  Parser->>Security: validar firmas / descifrar
+  Security-->>Parser: securityResults
+  Parser->>Repo: persistir mensaje (RECEIVED)
+  Parser->>Processor: procesar mensaje
+  Processor->>Repo: actualizar estado -> PROCESSING / PROCESSED
+  Processor->>Response: generar AS4Receipt
+  Response-->>HTTP: enviar respuesta AS4
+  HTTP-->>Client: 200 + Receipt

@@ -1,0 +1,10 @@
+stateDiagram-v2
+  [*] --> RECEIVED
+  RECEIVED --> PROCESSING : encolado / asignado
+  PROCESSING --> PROCESSED : ok
+  PROCESSING --> FAILED : error
+  FAILED --> RETRYING : retry policy
+  RETRYING --> PROCESSING : reintento
+  PROCESSED --> DELIVERED : confirmación / entrega
+  PROCESSED --> ARCHIVED : cleanup
+  DELIVERED --> [*]
