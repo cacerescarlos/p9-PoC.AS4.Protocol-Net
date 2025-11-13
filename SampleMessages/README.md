@@ -2,6 +2,34 @@
 
 Esta carpeta contiene mensajes AS4 de ejemplo para diferentes perfiles, diseñados para demostración y pruebas básicas.
 
+## 🚀 Inicio Rápido
+
+### Demo Completa Interactiva
+```bash
+# Bash/Linux/Mac
+chmod +x demo-native.sh
+./demo-native.sh
+
+# PowerShell/Windows
+.\demo-native.ps1
+```
+
+### Tests Automáticos
+```bash
+# Bash
+./run-tests.sh
+
+# PowerShell
+.\run-tests.ps1
+```
+
+## 📚 Documentación
+
+- **[POSTMAN-GUIDE.md](POSTMAN-GUIDE.md)** - 📮 **GUÍA PARA POSTMAN** con instrucciones paso a paso
+- **[DEMO-GUIDE.md](DEMO-GUIDE.md)** - 🎯 **GUÍA COMPLETA DE DEMOSTRACIÓN** con todos los endpoints
+- **[TEST-COMMANDS.md](TEST-COMMANDS.md)** - Comandos individuales curl/PowerShell
+- **[JSON-EXAMPLES.md](JSON-EXAMPLES.md)** - Ejemplos de payloads JSON y respuestas
+
 ## Archivos Disponibles
 
 ### 1. eDelivery Profile

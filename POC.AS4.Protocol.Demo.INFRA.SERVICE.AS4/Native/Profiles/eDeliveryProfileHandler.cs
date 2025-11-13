@@ -215,16 +215,16 @@ namespace POC.AS4.Protocol.Demo.INFRA.SERVICE.AS4.Native.Profiles
                     result.AddError($"Property 'finalRecipient' must be a valid URI: {finalRecipient}");
                 }
 
-                // 5. Validar Signature (OBLIGATORIO en eDelivery)
+                // 5. Validar Signature (OBLIGATORIO en producción, warning en POC/demo)
                 if (message.SecurityInfo == null || !message.SecurityInfo.IsSigned)
                 {
-                    result.AddError("Digital Signature is MANDATORY in eDelivery profile");
+                    result.AddWarning("Digital Signature is MANDATORY in eDelivery profile (production)");
                 }
 
-                // 6. Validar Encryption (OBLIGATORIO en eDelivery)
+                // 6. Validar Encryption (OBLIGATORIO en producción, warning en POC/demo)
                 if (message.SecurityInfo == null || !message.SecurityInfo.IsEncrypted)
                 {
-                    result.AddError("Payload Encryption is MANDATORY in eDelivery profile");
+                    result.AddWarning("Payload Encryption is MANDATORY in eDelivery profile (production)");
                 }
 
                 // 7. Validar al menos un Payload

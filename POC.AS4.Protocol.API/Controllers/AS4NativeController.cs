@@ -3,6 +3,7 @@ using Microsoft.Extensions.Options;
 using POC.AS4.Protocol.Demo.INFRA.SERVICE.AS4.Configuration;
 using POC.AS4.Protocol.Demo.INFRA.SERVICE.AS4.Core;
 using POC.AS4.Protocol.Demo.INFRA.SERVICE.AS4.Models;
+using System.Text;
 
 namespace POC.AS4.Protocol.API.Controllers
 {
@@ -291,7 +292,8 @@ namespace POC.AS4.Protocol.API.Controllers
                         refToMessageId = receipt.RefToMessageId,
                         timestamp = receipt.Timestamp,
                         isNonRepudiation = receipt.IsNonRepudiation,
-                        contentSize = receipt.ReceiptContent.Length
+                        contentSize = receipt.ReceiptContent.Length,
+                        receiptXml = Encoding.UTF8.GetString(receipt.ReceiptContent)
                     }
                 });
             }

@@ -199,6 +199,48 @@ namespace POC.AS4.Protocol.Demo.INFRA.SERVICE.AS4.Native.Parsing
         private async Task ParseSoapOnlyMessage(AS4Message message, string content)
         {
             await ParseSoapHeaders(message, content);
+            
+            // Extraer payload del soap:Body si existe
+            try
+            {
+                var doc = XDocument.Parse(content);
+                var soapNs = XNamespace.Get("http://www.w3.org/2003/05/soap-envelope");
+                var soapAltNs = XNamespace.Get("http://schemas.xmlsoap.org/soap/envelope/");
+                
+                var body = doc.Descendants(soapNs + "Body").FirstOrDefault() 
+                    ?? doc.Descendants(soapAltNs + "Body").FirstOrDefault();
+                
+                if (body != null && body.HasElements)
+                {
+                    var bodyContent = body.FirstNode;
+                    if (bodyContent != null)
+                    {
+                        var contentBytes = Encoding.UTF8.GetBytes(bodyContent.ToString());
+                        
+                        // Si ya hay un payload placeholder del PayloadInfo, actualizarlo
+                        if (message.Payloads.Count > 0)
+                        {
+                            message.Payloads[0].Content = contentBytes;
+                        }
+                        else
+                        {
+                            // Sino, crear uno nuevo
+                            var payload = new AS4PayloadInfo
+                            {
+                                PartId = "soap-body-content",
+                                ContentId = "soap-body-content",
+                                MimeType = "application/xml",
+                                Content = contentBytes
+                            };
+                            message.Payloads.Add(payload);
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error extracting SOAP body payload: {ex.Message}");
+            }
         }
 
         private async Task ParseSoapHeaders(AS4Message message, string soapContent)
@@ -206,33 +248,43 @@ namespace POC.AS4.Protocol.Demo.INFRA.SERVICE.AS4.Native.Parsing
             try
             {
                 var doc = XDocument.Parse(soapContent);
+                
+                // Buscar el namespace correcto - puede ser ebms o ebxml-messaging
                 var ns = XNamespace.Get("http://docs.oasis-open.org/ebxml-msg/ebms/v3.0/ns/core/200704/");
+                var nsAlt = XNamespace.Get("http://docs.oasis-open.org/ebxml-messaging/ebms/v3.0/ns/core/200704/");
 
-                // Buscar UserMessage o SignalMessage
-                var userMessage = doc.Descendants(ns + "UserMessage").FirstOrDefault();
-                var signalMessage = doc.Descendants(ns + "SignalMessage").FirstOrDefault();
+                // Buscar UserMessage o SignalMessage con ambos namespaces
+                var userMessage = doc.Descendants(ns + "UserMessage").FirstOrDefault() 
+                    ?? doc.Descendants(nsAlt + "UserMessage").FirstOrDefault();
+                    
+                var signalMessage = doc.Descendants(ns + "SignalMessage").FirstOrDefault()
+                    ?? doc.Descendants(nsAlt + "SignalMessage").FirstOrDefault();
+
+                // Determinar qué namespace está usando el documento
+                var activeNs = userMessage?.Name.Namespace ?? signalMessage?.Name.Namespace ?? ns;
 
                 if (userMessage != null)
                 {
                     message.MessageType = AS4MessageType.UserMessage;
-                    ParseUserMessage(message, userMessage, ns);
+                    ParseUserMessage(message, userMessage, activeNs);
                 }
                 else if (signalMessage != null)
                 {
-                    var receipt = signalMessage.Descendants(ns + "Receipt").FirstOrDefault();
-                    var error = signalMessage.Descendants(ns + "Error").FirstOrDefault();
+                    var receipt = signalMessage.Descendants(activeNs + "Receipt").FirstOrDefault();
+                    var error = signalMessage.Descendants(activeNs + "Error").FirstOrDefault();
 
                     if (receipt != null)
                         message.MessageType = AS4MessageType.Receipt;
                     else if (error != null)
                         message.MessageType = AS4MessageType.Error;
 
-                    ParseSignalMessage(message, signalMessage, ns);
+                    ParseSignalMessage(message, signalMessage, activeNs);
                 }
             }
-            catch
+            catch (Exception ex)
             {
                 // Log error pero no fallar completamente
+                System.Diagnostics.Debug.WriteLine($"Error parsing SOAP headers: {ex.Message}");
             }
         }
 
@@ -300,6 +352,45 @@ namespace POC.AS4.Protocol.Demo.INFRA.SERVICE.AS4.Native.Parsing
                     if (!string.IsNullOrEmpty(name))
                     {
                         message.Properties[name] = value ?? "";
+                    }
+                }
+            }
+
+            // PayloadInfo - Extraer información de los payloads esperados
+            var payloadInfo = userMessage.Element(ns + "PayloadInfo");
+            if (payloadInfo != null)
+            {
+                foreach (var partInfo in payloadInfo.Elements(ns + "PartInfo"))
+                {
+                    var href = partInfo.Attribute("href")?.Value;
+                    if (!string.IsNullOrEmpty(href))
+                    {
+                        // Crear un placeholder para el payload que se llenará después
+                        var payloadPlaceholder = new AS4PayloadInfo
+                        {
+                            ContentId = href.Replace("cid:", ""),
+                            PartId = href.Replace("cid:", ""),
+                            MimeType = "application/xml" // Default, se actualizará si hay PartProperties
+                        };
+
+                        // Extraer PartProperties si existen
+                        var partProperties = partInfo.Element(ns + "PartProperties");
+                        if (partProperties != null)
+                        {
+                            foreach (var prop in partProperties.Elements(ns + "Property"))
+                            {
+                                var propName = prop.Attribute("name")?.Value;
+                                var propValue = prop.Value;
+                                
+                                if (propName == "MimeType")
+                                {
+                                    payloadPlaceholder.MimeType = propValue;
+                                }
+                            }
+                        }
+
+                        // Nota: El contenido se llenará en ParseSoapOnlyMessage o ParseMultipartMessage
+                        message.Payloads.Add(payloadPlaceholder);
                     }
                 }
             }

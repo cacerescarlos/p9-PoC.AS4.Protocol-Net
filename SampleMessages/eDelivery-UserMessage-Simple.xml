@@ -24,8 +24,8 @@
                     <eb:ConversationId>conv-edelivery-001</eb:ConversationId>
                 </eb:CollaborationInfo>
                 <eb:MessageProperties>
-                    <eb:Property name="originalSender">company-a@example.com</eb:Property>
-                    <eb:Property name="finalRecipient">company-b@example.com</eb:Property>
+                    <eb:Property name="originalSender">urn:oasis:names:tc:ebcore:partyid-type:unregistered:company-a</eb:Property>
+                    <eb:Property name="finalRecipient">urn:oasis:names:tc:ebcore:partyid-type:unregistered:company-b</eb:Property>
                 </eb:MessageProperties>
                 <eb:PayloadInfo>
                     <eb:PartInfo href="cid:payload-invoice-001">
