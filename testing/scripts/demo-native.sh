@@ -6,7 +6,8 @@
 set -e
 
 API_URL="${API_URL:-http://localhost:5000}"
-SAMPLES_DIR="$(dirname "$0")"
+SCRIPT_DIR="$(dirname "$0")"
+SAMPLES_DIR="$SCRIPT_DIR/../samples/messages"
 
 # Colors
 GREEN='\033[0;32m'

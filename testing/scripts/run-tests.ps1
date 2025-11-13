@@ -5,7 +5,8 @@ param(
 )
 
 $ErrorActionPreference = "Continue"
-$SamplesDir = $PSScriptRoot
+$ScriptDir = $PSScriptRoot
+$SamplesDir = Join-Path $ScriptDir "..\samples\messages"
 
 Write-Host "==========================================" -ForegroundColor Cyan
 Write-Host "AS4 Native Endpoints - Test Suite" -ForegroundColor Cyan

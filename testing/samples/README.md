@@ -7,28 +7,43 @@ Esta carpeta contiene mensajes AS4 de ejemplo para diferentes perfiles, diseñad
 ### Demo Completa Interactiva
 ```bash
 # Bash/Linux/Mac
+cd ../scripts
 chmod +x demo-native.sh
 ./demo-native.sh
 
 # PowerShell/Windows
+cd ..\scripts
 .\demo-native.ps1
 ```
 
 ### Tests Automáticos
 ```bash
 # Bash
+cd ../scripts
 ./run-tests.sh
 
 # PowerShell
+cd ..\scripts
 .\run-tests.ps1
 ```
 
 ## 📚 Documentación
 
-- **[POSTMAN-GUIDE.md](POSTMAN-GUIDE.md)** - 📮 **GUÍA PARA POSTMAN** con instrucciones paso a paso
-- **[DEMO-GUIDE.md](DEMO-GUIDE.md)** - 🎯 **GUÍA COMPLETA DE DEMOSTRACIÓN** con todos los endpoints
-- **[TEST-COMMANDS.md](TEST-COMMANDS.md)** - Comandos individuales curl/PowerShell
-- **[JSON-EXAMPLES.md](JSON-EXAMPLES.md)** - Ejemplos de payloads JSON y respuestas
+- **[POSTMAN-GUIDE.md](../guides/POSTMAN-GUIDE.md)** - 📮 **GUÍA PARA POSTMAN** con instrucciones paso a paso
+- **[DEMO-GUIDE.md](../guides/DEMO-GUIDE.md)** - 🎯 **GUÍA COMPLETA DE DEMOSTRACIÓN** con todos los endpoints
+- **[TEST-COMMANDS.md](../guides/TEST-COMMANDS.md)** - Comandos individuales curl/PowerShell
+- **[JSON-EXAMPLES.md](../guides/JSON-EXAMPLES.md)** - Ejemplos de payloads JSON y respuestas
+
+## 📂 Estructura
+
+```
+testing/
+├── samples/
+│   ├── messages/         # Mensajes XML de ejemplo
+│   └── README.md        # Este archivo
+├── guides/              # Guías de testing y documentación
+└── scripts/             # Scripts de demo y testing automatizado
+```
 
 ## Archivos Disponibles
 

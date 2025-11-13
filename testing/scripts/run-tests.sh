@@ -7,7 +7,8 @@ set -e  # Salir si hay errores
 
 # Configuración
 API_URL="${API_URL:-http://localhost:5000}"
-SAMPLES_DIR="$(dirname "$0")"
+SCRIPT_DIR="$(dirname "$0")"
+SAMPLES_DIR="$SCRIPT_DIR/../samples/messages"
 
 # Colores para output
 GREEN='\033[0;32m'

@@ -5,7 +5,8 @@ param(
 )
 
 $ErrorActionPreference = "Continue"
-$SamplesDir = $PSScriptRoot
+$ScriptDir = $PSScriptRoot
+$SamplesDir = Join-Path $ScriptDir "..\samples\messages"
 
 function Print-Section {
     param([string]$Title)
