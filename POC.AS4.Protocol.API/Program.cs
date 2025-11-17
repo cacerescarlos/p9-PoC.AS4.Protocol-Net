@@ -1,4 +1,4 @@
-using POC.AS4.Protocol.Demo.INFRA.SERVICE.AS4.Configuration;
+using POC.AS4.Protocol.Demo.INFRA.SERVICE.AS4.Configuration.DependencyInjection;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -13,15 +13,17 @@ builder.Services.AddSwaggerGen(c =>
     {
         Title = "AS4 Protocol Demo API",
         Version = "v1",
-        Description = "POC for AS4 Protocol implementation - Proxy & Native Processing"
+        Description = "POC for AS4 Protocol implementation - Proxy & Native Processing (Vertical Slices Architecture)"
     });
 });
 
-// ⭐ Fase 1: Servicios Proxy AS4 (Reenvío transparente)
-builder.Services.AddAS4Services(builder.Configuration);
+// ⭐ Registrar toda la infraestructura AS4 (NativeProcessing + ProxyMode)
+// Usa AddAS4Infrastructure para ambos bounded contexts
+builder.Services.AddAS4Infrastructure(builder.Configuration);
 
-// ⭐ Fase 2: Servicios de Procesamiento Nativo AS4 (PEPPOL Profile)
-builder.Services.AddAS4NativeProcessing(builder.Configuration);
+// Alternativas específicas si solo necesitas un bounded context:
+// builder.Services.AddAS4NativeProcessing(builder.Configuration);
+// builder.Services.AddAS4ProxyMode(builder.Configuration);
 
 
 var app = builder.Build();

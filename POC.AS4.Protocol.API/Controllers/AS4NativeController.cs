@@ -1,8 +1,11 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
-using POC.AS4.Protocol.Demo.INFRA.SERVICE.AS4.Configuration;
-using POC.AS4.Protocol.Demo.INFRA.SERVICE.AS4.Core;
-using POC.AS4.Protocol.Demo.INFRA.SERVICE.AS4.Models;
+using POC.AS4.Protocol.Demo.INFRA.SERVICE.AS4.Configuration.Settings;
+using POC.AS4.Protocol.Demo.INFRA.SERVICE.AS4.Configuration.DependencyInjection;
+using POC.AS4.Protocol.Demo.INFRA.SERVICE.AS4.NativeProcessing.Contracts;
+using POC.AS4.Protocol.Demo.INFRA.SERVICE.AS4.NativeProcessing.Models;
+using POC.AS4.Protocol.Demo.INFRA.SERVICE.AS4.NativeProcessing.Models.Enums;
+using POC.AS4.Protocol.Demo.INFRA.SERVICE.AS4.SharedKernel.Models;
 using System.Text;
 
 namespace POC.AS4.Protocol.API.Controllers

@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using POC.AS4.Protocol.Demo.INFRA.SERVICE.AS4.Core;
-using POC.AS4.Protocol.Demo.INFRA.SERVICE.AS4.Models;
+using POC.AS4.Protocol.Demo.INFRA.SERVICE.AS4.ProxyMode.Contracts;
+using POC.AS4.Protocol.Demo.INFRA.SERVICE.AS4.ProxyMode.Models;
 
 namespace POC.AS4.Protocol.API.Controllers
 {

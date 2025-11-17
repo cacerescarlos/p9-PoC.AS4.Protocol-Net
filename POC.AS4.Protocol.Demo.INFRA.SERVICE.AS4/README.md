@@ -1,298 +1,273 @@
-🏗️ DISEÑO Y ARQUITECTURA DEL SERVIDOR AS4 ESCALABLE
-Analizando tu solución actual y los requerimientos, propongo la siguiente arquitectura para el proyecto de infraestructura AS4:
+# POC.AS4.Protocol.Demo.INFRA.SERVICE.AS4
 
-📋 1. ANÁLISIS DE LA ARQUITECTURA ACTUAL
-Basándome en tu PeppolConnectionLocalService.cs, veo que ya tienes:
+## 📋 Descripción
 
-✅ Patrón Repository/Service bien establecido
-✅ Inyección de dependencias con IHttpClientFactory
-✅ Settings centralizados con ApplicationSettings
-✅ Separación por capas (Domain, Application, Infrastructure)
-✅ DTOs específicos para AS4 (RequestAS4ProxyDto, ResponseAS4ProxyDto)
-🎯 2. PROPUESTA DE ARQUITECTURA ESCALABLE
-2.1 ESTRUCTURA DEL PROYECTO AS4
+Capa de **Infrastructure** del proyecto POC AS4 Protocol, implementada siguiendo **Vertical Slices Architecture** con Bounded Contexts claramente separados.
 
-GS.FR.EDOC.EMP.INFRA.SERVICE.AS4/
-├── 📁 Core/                          # Núcleo del protocolo AS4
-│   ├── 📄 AS4MessageProcessor.cs     # Procesador principal de mensajes
-│   ├── 📄 AS4ProtocolHandler.cs      # Manejo del protocolo AS4
-│   └── 📄 AS4ProfileManager.cs       # Gestión de perfiles (Peppol, eDelivery, etc.)
-├── 📁 Proxy/                         # Funcionalidad de proxy inicial
-│   ├── 📄 AS4ProxyService.cs         # Servicio de proxy transparente
-│   ├── 📄 AS4ProxyConfiguration.cs   # Configuración de endpoints
-│   └── 📄 AS4ProxyValidator.cs       # Validaciones de proxy
-├── 📁 Security/                      # Seguridad AS4
-│   ├── 📄 AS4CertificateManager.cs   # Gestión de certificados
-│   ├── 📄 AS4SignatureHandler.cs     # Firma digital WS-Security
-│   └── 📄 AS4EncryptionHandler.cs    # Cifrado de mensajes
-├── 📁 Transport/                     # Capa de transporte HTTP
-│   ├── 📄 AS4HttpClientService.cs    # Cliente HTTP especializado
-│   ├── 📄 AS4ConnectionPooling.cs    # Pool de conexiones optimizado
-│   └── 📄 AS4RetryPolicyHandler.cs   # Políticas de reintentos
-├── 📁 Profiles/                      # Perfiles específicos AS4
-│   ├── 📄 PeppolProfileHandler.cs    # Perfil PEPPOL específico
-│   ├── 📄 eDeliveryProfileHandler.cs # Perfil eDelivery EU
-│   └── 📄 IAS4ProfileHandler.cs      # Interfaz para perfiles
-├── 📁 Monitoring/                    # Observabilidad y monitoreo
-│   ├── 📄 AS4MetricsCollector.cs     # Métricas de rendimiento
-│   ├── 📄 AS4HealthChecker.cs        # Health checks específicos
-│   └── 📄 AS4TelemetryService.cs     # Telemetría distribuida
-├── 📁 Storage/                       # Persistencia de estado
-│   ├── 📄 AS4MessageRepository.cs    # Repositorio de mensajes
-│   ├── 📄 AS4StateManager.cs         # Gestión de estado de mensajes
-│   └── 📄 AS4AuditLogger.cs          # Auditoría de transacciones
-└── 📁 Configuration/                 # Configuración y registro DI
-    ├── 📄 AS4ServiceRegistration.cs  # Registro de servicios
-    ├── 📄 AS4Settings.cs             # Settings específicos AS4
-    └── 📄 AS4ValidatorSettings.cs    # Configuración de validadores
+Esta biblioteca contiene toda la infraestructura técnica para:
+- ✅ Procesamiento nativo de mensajes AS4 (PEPPOL, eDelivery)
+- ✅ Proxy/Gateway para reenvío de mensajes AS4
+- ✅ Seguridad (firmas digitales, cifrado, certificados)
+- ✅ Almacenamiento temporal (mock en memoria)
 
-📚 3. JUSTIFICACIÓN TÉCNICA POR COMPONENTE
-3.1 CORE - PROCESADOR DE MENSAJES AS4
-Justificación según OASIS AS4 Profile v1.0:
+## 🏗️ Arquitectura: Vertical Slices
 
-Sección 2.2: "AS4 implementations MUST support the ebMS3 core specification"
-Sección 3.1: "Message processing follows specific state transitions"
+El proyecto sigue **Vertical Slices Architecture**, organizando el código por **Bounded Contexts** en lugar de capas técnicas:
 
-/// <summary>
-/// Procesador principal que implementa el core del protocolo AS4 según OASIS ebMS3
-/// 
-/// RESPONSABILIDADES:
-/// - Procesamiento de UserMessage, Receipt, Error y PullRequest
-/// - Gestión del ciclo de vida de mensajes (Draft → Sending → Sent → Acknowledged)
-/// - Validación de estructura SOAP según AS4 Profile
-/// - Coordinación entre diferentes perfiles AS4
-/// 
-/// REFERENCIAS:
-/// - OASIS AS4 Profile v1.0 - Section 2.2 (Message Processing)
-/// - OASIS ebMS3 Core - Section 5.2 (Message State Management)
-/// </summary>
-public interface IAS4MessageProcessor
+```
+POC.AS4.Protocol.Demo.INFRA.SERVICE.AS4/
+│
+├── NativeProcessing/              # ⭐ Bounded Context: Procesamiento AS4 Nativo
+│   ├── Contracts/                 # Interfaces (IAS4MessageParser, IAS4MessageProcessor, etc.)
+│   ├── Models/                    # Modelos específicos de NativeProcessing
+│   │   ├── Enums/                 # AS4MessageType, MessageStatus, CertificateRevocationStatus
+│   │   ├── AS4Message.cs
+│   │   ├── AS4Receipt.cs
+│   │   ├── AS4ProcessingResult.cs
+│   │   ├── AS4ValidationResult.cs
+│   │   ├── AS4StoredMessage.cs
+│   │   ├── AS4SecurityConfig.cs
+│   │   └── ... (20 archivos)
+│   ├── Parsing/                   # Parsers SOAP/AS4
+│   ├── Processing/                # Procesadores de mensajes
+│   ├── Profiles/                  # Handlers de perfiles (PEPPOL, eDelivery, Generic)
+│   ├── Security/                  # Firma, cifrado, certificados
+│   └── Storage/                   # Repositorios
+│       └── InMemory/              # Implementación mock (ver README)
+│
+├── ProxyMode/                     # ⭐ Bounded Context: Proxy/Gateway AS4
+│   ├── Contracts/                 # IAS4ProxyService
+│   ├── Models/                    # AS4ProxyRequest, AS4ProxyResponse, AS4SendRequest, etc.
+│   ├── Http/                      # Cliente HTTP para reenvío
+│   └── AS4ProxyService.cs         # Servicio principal
+│
+├── SharedKernel/                  # ⭐ Componentes compartidos entre BC
+│   ├── Models/                    # AS4PartyInfo, AS4CollaborationInfo, AS4PayloadInfo, AS4SecurityInfo
+│   │   └── Enums/                 # SignatureAlgorithm, EncryptionAlgorithm, KeyWrapAlgorithm
+│   ├── Exceptions/                # (reservado para excepciones compartidas)
+│   └── Utilities/                 # (reservado para utilidades compartidas)
+│
+└── Configuration/                 # ⭐ Configuración y Dependency Injection
+    ├── Settings/                  # AS4Settings (configuración centralizada)
+    └── DependencyInjection/       # Módulos DI por Bounded Context
+        ├── NativeProcessingModule.cs
+        ├── ProxyModeModule.cs
+        └── AS4InfrastructureExtensions.cs
+```
+
+## 🎯 Bounded Contexts
+
+### 1. NativeProcessing (Procesamiento Nativo AS4)
+**Responsabilidad:** Procesar mensajes AS4 de forma nativa según perfiles estándar.
+
+**Casos de uso:**
+- Recibir mensaje AS4 → Parsear → Validar → Procesar → Generar Receipt
+- Firmar y cifrar payloads según perfil (PEPPOL/eDelivery)
+- Validar firmas digitales y certificados
+- Gestionar estados de mensajes (Received → Processing → Processed)
+
+**Perfiles soportados:**
+- **PEPPOL** (Pan-European Public Procurement Online)
+- **eDelivery** (European Commission)
+- **Generic AS4** (RFC 5990/RFC 5991)
+
+### 2. ProxyMode (Proxy/Gateway AS4)
+**Responsabilidad:** Actuar como gateway transparente entre sistemas AS4.
+
+**Casos de uso:**
+- Reenviar mensaje AS4 sin procesamiento interno
+- Extraer información básica (MessageId, PartyIds)
+- Health check del gateway remoto
+- Transformación mínima de requests
+
+**Escenarios:**
+- Sistema legacy → Proxy → Access Point AS4 externo
+- Multi-tenancy: enrutamiento por PartyId
+
+### 3. SharedKernel (Núcleo Compartido)
+**Responsabilidad:** Modelos y lógica compartida entre bounded contexts.
+
+**Contenido:**
+- Modelos de dominio comunes (AS4PartyInfo, AS4CollaborationInfo)
+- Enums de algoritmos criptográficos
+- Value Objects reutilizables
+
+## 🚀 Uso
+
+### Registro en Dependency Injection
+
+**Opción 1: Registrar ambos Bounded Contexts**
+```csharp
+// Program.cs
+using POC.AS4.Protocol.Demo.INFRA.SERVICE.AS4.Configuration.DependencyInjection;
+
+builder.Services.AddAS4Infrastructure(builder.Configuration);
+```
+
+**Opción 2: Registrar solo NativeProcessing**
+```csharp
+builder.Services.AddAS4NativeProcessing(builder.Configuration);
+```
+
+**Opción 3: Registrar solo ProxyMode**
+```csharp
+builder.Services.AddAS4ProxyMode(builder.Configuration);
+```
+
+### Configuración (appsettings.json)
+
+```json
 {
-    Task<AS4ProcessingResult> ProcessInboundMessageAsync(AS4Message message);
-    Task<AS4ProcessingResult> ProcessOutboundMessageAsync(AS4Message message);
-    Task<AS4ProcessingResult> ProcessReceiptAsync(AS4Receipt receipt);
-    Task<AS4ProcessingResult> ProcessErrorAsync(AS4Error error);
+  "AS4": {
+    "Proxy": {
+      "SendUrl": "https://external-ap.example.com/as4/send",
+      "ReceiveUrl": "https://external-ap.example.com/as4/receive",
+      "SenderAP": "urn:oasis:names:tc:ebcore:partyid-type:iso6523:9999:000001",
+      "ReceiverAP": "urn:oasis:names:tc:ebcore:partyid-type:iso6523:9999:000002"
+    },
+    "Transport": {
+      "TimeoutMinutes": 2,
+      "MaxRetries": 3,
+      "ValidateSSL": false
+    },
+    "Security": {
+      "ValidateCertificates": true,
+      "SignMessages": true,
+      "EncryptPayloads": false,
+      "SigningCertificateThumbprint": "ABC123..."
+    }
+  }
 }
+```
 
+### Ejemplo: Procesar Mensaje AS4 (NativeProcessing)
 
-3.2 PROXY - FUNCIONALIDAD DE GATEWAY TRANSPARENTE
-Justificación según RFC 7230 (HTTP/1.1) y AS4 Profile:
-
-RFC 7230 Sección 5.7: "Proxy servers act as intermediaries for requests"
-AS4 Profile Sección 4.3: "AS4 gateways SHOULD preserve message integrity"
-
-/// <summary>
-/// Servicio de proxy que actúa como gateway transparente hacia Phase4 AP
-/// 
-/// FUNCIONALIDAD FASE 1 (Proxy Mode):
-/// - Reenvío transparente sin modificación de mensajes
-/// - Preservación de headers críticos AS4 (SOAPAction, Content-Type)
-/// - Mantenimiento de integridad de mensajes multipart/related
-/// - Gestión de timeouts y circuit breakers
-/// 
-/// ESCALABILIDAD FASE 2 (Native Processing):
-/// - Procesamiento nativo del protocolo AS4
-/// - Validación de firmas digitales
-/// - Gestión de receipts y errores
-/// - Soporte para múltiples perfiles AS4
-/// 
-/// REFERENCIAS:
-/// - RFC 7230 - HTTP/1.1 Message Syntax and Routing
-/// - AS4 Profile v1.0 - Section 4.3 (Gateway Requirements)
-/// </summary>
-public interface IAS4ProxyService
+```csharp
+[ApiController]
+[Route("api/as4/native")]
+public class AS4NativeController : ControllerBase
 {
-    Task<AS4ProxyResult> ForwardMessageAsync(AS4ProxyRequest request);
-    Task<AS4ProxyResult> ExtractContentAsync(AS4ExtractionRequest request);
-    Task<AS4HealthResult> CheckUpstreamHealthAsync(string targetEndpoint);
+    private readonly IAS4MessageProcessor _processor;
+    private readonly IAS4MessageParser _parser;
+
+    public AS4NativeController(
+        IAS4MessageProcessor processor,
+        IAS4MessageParser parser)
+    {
+        _processor = processor;
+        _parser = parser;
+    }
+
+    [HttpPost("receive")]
+    public async Task<IActionResult> ReceiveMessage()
+    {
+        // 1. Leer contenido raw
+        var rawContent = await ReadRawContentAsync();
+        
+        // 2. Parsear mensaje AS4
+        var message = await _parser.ParseAsync(
+            rawContent, 
+            Request.ContentType);
+        
+        // 3. Procesar según perfil
+        var result = await _processor.ProcessAsync(message);
+        
+        // 4. Devolver Receipt
+        if (result.IsSuccess && result.GeneratedReceipt != null)
+        {
+            return Ok(result.GeneratedReceipt);
+        }
+        
+        return BadRequest(result.ErrorMessage);
+    }
 }
+```
 
-3.3 SECURITY - IMPLEMENTACIÓN WS-SECURITY
-Justificación según WS-Security 1.1 y AS4 Profile:
+### Ejemplo: Reenviar Mensaje (ProxyMode)
 
-AS4 Profile Sección 6: "Security processing follows WS-Security specification"
-WS-Security 1.1: "Digital signatures and encryption for SOAP messages"
-
-/// <summary>
-/// Gestión de seguridad AS4 según estándares WS-Security
-/// 
-/// CAPACIDADES:
-/// - Firma digital de mensajes usando XML Digital Signature
-/// - Cifrado de payloads usando XML Encryption
-/// - Validación de certificados X.509
-/// - Gestión de tokens de seguridad
-/// - Soporte para diferentes algoritmos criptográficos
-/// 
-/// ALGORITMOS SOPORTADOS (AS4 Profile Mandatory):
-/// - Firma: RSA-SHA256, ECDSA-SHA256
-/// - Hash: SHA-256, SHA-512
-/// - Cifrado: AES-128-GCM, AES-256-GCM
-/// - Key Transport: RSA-OAEP
-/// 
-/// REFERENCIAS:
-/// - OASIS AS4 Profile v1.0 - Section 6 (Security)
-/// - W3C XML Signature Syntax and Processing v1.1
-/// - W3C XML Encryption Syntax and Processing v1.1
-/// - OASIS WS-Security 1.1 specification
-/// </summary>
-public interface IAS4SecurityHandler
+```csharp
+[ApiController]
+[Route("api/as4/proxy")]
+public class AS4ProxyController : ControllerBase
 {
-    Task<byte[]> SignMessageAsync(byte[] messageContent, X509Certificate2 signingCert);
-    Task<bool> ValidateSignatureAsync(byte[] signedMessage, X509Certificate2 publicCert);
-    Task<byte[]> EncryptMessageAsync(byte[] messageContent, X509Certificate2 encryptionCert);
-    Task<byte[]> DecryptMessageAsync(byte[] encryptedMessage, X509Certificate2 decryptionCert);
+    private readonly IAS4ProxyService _proxyService;
+
+    public AS4ProxyController(IAS4ProxyService proxyService)
+    {
+        _proxyService = proxyService;
+    }
+
+    [HttpPost("send")]
+    public async Task<IActionResult> SendMessage([FromBody] AS4ProxyRequest request)
+    {
+        var response = await _proxyService.SendAsync(request);
+        
+        return response.Success 
+            ? Ok(response) 
+            : StatusCode(response.StatusCode, response);
+    }
 }
+```
 
-3.4 TRANSPORT - CLIENTE HTTP OPTIMIZADO
-Justificación según RFC 7230/7231 y HTTP/2 RFC 7540:
+## 📦 Dependencias
 
-AS4 Profile Sección 3.2: "HTTP transport bindings for AS4 messages"
-RFC 7230: "Connection management and message framing"
+- **Microsoft.Extensions.DependencyInjection** - Dependency Injection
+- **Microsoft.Extensions.Configuration** - Configuración
+- **Microsoft.Extensions.Logging** - Logging
+- **System.Security.Cryptography** - Firmas y cifrado
+- **System.Security.Cryptography.X509Certificates** - Certificados digitales
 
-/// <summary>
-/// Cliente HTTP especializado para comunicaciones AS4
-/// 
-/// OPTIMIZACIONES:
-/// - Connection pooling para reutilización de conexiones TCP
-/// - HTTP/2 support para multiplexing cuando esté disponible
-/// - Compression handling (gzip, deflate) con Content-Encoding
-/// - Chunked transfer encoding para mensajes grandes
-/// - Configuración de timeouts granular (connect, read, total)
-/// 
-/// RESILIENCIA:
-/// - Circuit breaker pattern para fallos en cascada
-/// - Exponential backoff para reintentos
-/// - Load balancing entre múltiples endpoints
-/// - Health check proactivo de endpoints
-/// 
-/// REFERENCIAS:
-/// - RFC 7230 - HTTP/1.1 Message Syntax and Routing
-/// - RFC 7540 - HTTP/2 specification
-/// - AS4 Profile v1.0 - Section 3.2 (HTTP Transport)
-/// - Microsoft HttpClient best practices
-/// </summary>
-public interface IAS4HttpClientService
-{
-    Task<AS4HttpResult> SendAsync(AS4HttpRequest request, CancellationToken cancellationToken);
-    Task<AS4HealthResult> HealthCheckAsync(string endpoint, CancellationToken cancellationToken);
-    Task<AS4ConnectionInfo> GetConnectionInfoAsync(string endpoint);
-}
+## ⚠️ Limitaciones Actuales (POC)
 
-3.5 PROFILES - SOPORTE MULTI-PERFIL
-Justificación según especificaciones de perfiles:
+### Storage (InMemory)
+- ❌ **NO usar en producción** - Los datos se pierden al reiniciar
+- ❌ No escalable horizontalmente
+- ✅ Solo para desarrollo/testing
 
-PEPPOL AS4 Profile v2.0: Específico para facturación electrónica europea
-eDelivery AS4 Profile: Para administraciones públicas europeas
-AS4 Core Profile: Perfil base según OASIS
+👉 Ver [`NativeProcessing/Storage/InMemory/README.md`](./NativeProcessing/Storage/InMemory/README.md) para guía de migración a producción.
 
-/// <summary>
-/// Gestión de perfiles AS4 específicos según diferentes especificaciones
-/// 
-/// PERFILES SOPORTADOS:
-/// 
-/// 1. PEPPOL AS4 Profile v2.0:
-///    - Document types: Invoice, Credit Note, Application Response
-///    - Process IDs: BIS Billing 3.0, BIS Order Agreement 3.0
-///    - Party identification schemes (GLN, DUNS, VAT, etc.)
-///    - Specific validation rules for PEPPOL network
-/// 
-/// 2. eDelivery AS4 Profile:
-///    - CEF (Connecting Europe Facility) requirements
-///    - European Interoperability Framework compliance
-///    - Government-to-Government message exchange
-///    - SAML-based authentication mechanisms
-/// 
-/// 3. Generic AS4 Core Profile:
-///    - Base AS4 specification compliance
-///    - Custom business document support
-///    - Flexible party identification
-///    - Custom validation rules
-/// 
-/// REFERENCIAS:
-/// - PEPPOL AS4 Profile v2.0 (OpenPEPPOL AISBL)
-/// - eDelivery AS4 Profile v1.14 (European Commission)
-/// - OASIS AS4 Profile v1.0 (base specification)
-/// </summary>
-public interface IAS4ProfileHandler
-{
-    string ProfileName { get; }
-    string ProfileVersion { get; }
-    
-    Task<AS4ValidationResult> ValidateMessageAsync(AS4Message message);
-    Task<AS4ProcessingResult> ProcessInboundAsync(AS4Message message);
-    Task<AS4ProcessingResult> ProcessOutboundAsync(AS4Message message);
-    Task<AS4Receipt> GenerateReceiptAsync(AS4Message processedMessage);
-}
+### Seguridad
+- ⚠️ Certificados mock para desarrollo
+- ⚠️ Validación SSL deshabilitada por defecto
+- 🔒 En producción: usar certificados reales y habilitar validación
 
+### Perfiles AS4
+- ✅ PEPPOL: Implementación completa
+- ✅ eDelivery: Implementación completa
+- ⚠️ Generic: Implementación básica (sin validaciones estrictas)
 
-3.6 MONITORING - OBSERVABILIDAD EMPRESARIAL
-Justificación según OpenTelemetry y .NET monitoring guidelines:
+## 🧪 Testing
 
-OpenTelemetry Specification: "Unified observability for distributed systems"
-Microsoft .NET monitoring: "Production-ready telemetry and diagnostics"
+```bash
+# Ejecutar tests del proyecto INFRA
+dotnet test POC.AS4.Protocol.Demo.INFRA.SERVICE.AS4.Tests
 
+# Tests de integración con mock repositories
+dotnet test --filter Category=Integration
+```
 
-/// <summary>
-/// Sistema de observabilidad y monitoreo para AS4 operations
-/// 
-/// MÉTRICAS CLAVE (OpenTelemetry compatible):
-/// - Message throughput (messages/second, messages/minute)
-/// - Processing latency (P50, P95, P99 percentiles)
-/// - Error rates by error type and endpoint
-/// - Connection pool utilization
-/// - Certificate expiration monitoring
-/// - Disk space for message storage
-/// 
-/// TRAZABILIDAD DISTRIBUIDA:
-/// - Message correlation IDs across systems
-/// - Span tracking for each processing step
-/// - Integration with APM tools (Application Insights, Jaeger)
-/// - Custom dimensions for business metrics
-/// 
-/// ALERTAS PROACTIVAS:
-/// - SLA breach notifications (processing time > threshold)
-/// - Certificate expiration warnings (30, 7, 1 days)
-/// - Upstream service availability
-/// - Message queue depth monitoring
-/// 
-/// REFERENCIAS:
-/// - OpenTelemetry Specification v1.0
-/// - Microsoft Application Insights for .NET
-/// - Prometheus metrics best practices
-/// - AS4 Profile v1.0 - Section 7 (Monitoring Requirements)
-/// </summary>
-public interface IAS4MetricsCollector
-{
-    void RecordMessageProcessed(string profileName, TimeSpan processingTime, bool success);
-    void RecordConnectionEvent(string endpoint, AS4ConnectionEventType eventType);
-    void RecordSecurityEvent(AS4SecurityEventType eventType, string details);
-    void RecordBusinessMetric(string metricName, double value, Dictionary<string, string> dimensions);
-}
+## 📚 Documentación Adicional
 
+- **Guía de Implementación:** [`docs/guides/IMPLEMENTATION_GUIDE.md`](../../docs/guides/IMPLEMENTATION_GUIDE.md)
+- **Quick Start:** [`docs/guides/QUICKSTART.md`](../../docs/guides/QUICKSTART.md)
+- **Arquitectura AS4:** [`docs/architecture/ARCHITECTURE-AS4.md`](../../docs/architecture/ARCHITECTURE-AS4.md)
+- **Comparación de Perfiles:** [`docs/architecture/PROFILES_COMPARISON.md`](../../docs/architecture/PROFILES_COMPARISON.md)
 
-3.7 STORAGE - PERSISTENCIA DE ESTADO
-Justificación según AS4 Profile y ACID compliance:
+## 🤝 Contribución
 
-AS4 Profile Sección 5: "Message state management and persistence"
-ACID Properties: "Atomic, Consistent, Isolated, Durable transactions"
+Este es un proyecto POC para demostración. Para contribuir:
+1. Seguir Vertical Slices Architecture
+2. Mantener separación clara de Bounded Contexts
+3. Actualizar READMEs al agregar nuevas funcionalidades
+4. Documentar decisiones arquitectónicas en `/docs`
 
+## 📝 Changelog
 
+Ver [`docs/changelog/CHANGELOG_FASE2.md`](../../docs/changelog/CHANGELOG_FASE2.md) para historial de cambios detallado.
 
-🎛️ 4. CONFIGURACIÓN Y ESCALABILIDAD
-4.1 Settings Jerárquicos
+---
 
-
-
-
-
-POC.AS4.Protocol.Demo/
-├── 📁 Configuration/           # ✅ Ya existe
-├── 📁 Core/                   # ✅ Ya existe  
-├── 📁 Models/                 # ✅ Ya existe
-├── 📁 Proxy/                  # ✅ Ya existe
-├── 📁 Transport/              # ✅ Ya existe
-└── 📁 Native/                 # 🆕 NUEVA - Para procesamiento nativo
-    ├── 📁 Parsing/            # Parser de mensajes AS4
-    ├── 📁 Security/           # WS-Security & certificados
-    ├── 📁 Profiles/           # Perfiles específicos (PEPPOL, etc.)
-    └── 📁 Storage/            # Persistencia de mensajes
+**Arquitectura:** Vertical Slices + Bounded Contexts (DDD)  
+**Versión:** POC 1.0  
+**Framework:** .NET 8.0  
+**Última actualización:** Noviembre 2025
